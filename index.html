@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NZ STORE | Game Top-Up</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :html, body { min-height: 100%; }
+    body {
+      font-family: "Plus Jakarta Sans", "Noto Sans Khmer", sans-serif;
+      background: #090710;
+      color: #f7f5ff;
+      background-image: radial-gradient(circle at 10% 10%, rgba(255,30,138,.16), transparent 35%), radial-gradient(circle at 90% 20%, rgba(34,211,238,.13), transparent 35%);
+    }
+    .glass { background: rgba(24,18,43,.82); border: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(14px); }
+    .game-active { border-color: #ff1e8a !important; box-shadow: 0 0 24px rgba(255,30,138,.28); }
+    .pkg-active { border-color: #22d3ee !important; background: rgba(34,211,238,.12); transform: translateY(-2px); }
+    .pay-active { border-color: #ff1e8a !important; background: rgba(255,30,138,.16); }
+    input, select { outline: none; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="fixed right-4 top-20 z-50 hidden max-w-sm rounded-xl border border-white/10 bg-slate-900 px-4 py-3 text-sm font-bold shadow-2xl"></div>
+
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#100c1d]/90 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
+      <a href="#" class="flex items-center gap-3">
+        <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-pink-500 to-cyan-400"><i data-lucide="gem"></i></span>
+        <div>
+          <b class="text-xl text-pink-400">NZ STORE</b>
+          <p class="text-[11px] text-slate-400" data-km="ហាងលក់ពេជ្រហ្គេមរហ័សទាន់ចិត្ត" data-en="Fast & Trusted Game Top-Up"></p>
+        </div>
+      </a>
+      <button id="langBtn" class="rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 px-3 py-2 text-sm font-bold">ខ្មែរ • EN</button>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-4 pb-16">
+    <section class="mt-6 overflow-hidden rounded-3xl border border-pink-500/30 bg-gradient-to-br from-[#18122b] to-[#100c1d] p-6 sm:p-10">
+      <div class="max-w-3xl">
+        <span class="rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 text-xs font-bold text-cyan-300" data-km="បញ្ចូលពេជ្រស្វ័យប្រវត្តិ 24/7" data-en="Automated 24/7 Top-Up"></span>
+        <h1 class="mt-4 text-3xl font-extrabold sm:text-5xl" data-km="បញ្ចូលពេជ្រហ្គេមរហ័សទាន់ចិត្ត" data-en="Instant Game Top-Up"></h1>
+        <p class="mt-3 max-w-2xl text-sm leading-7 text-slate-300" data-km="Free Fire, Mobile Legends និង Roblox — ទូទាត់តាម KHQR ហើយផ្ទៀងផ្ទាត់ដោយដៃ។" data-en="Free Fire, Mobile Legends, and Roblox — pay by KHQR and verify manually."></p>
+      </div>
+    </section>
+
+    <section class="mt-8">
+      <h2 class="mb-3 text-lg font-extrabold" data-km="1. ជ្រើសរើសហ្គេម" data-en="1. Select a game"></h2>
+      <div id="games" class="grid gap-3 sm:grid-cols-3"></div>
+    </section>
+
+    <div class="mt-8 grid items-start gap-6 lg:grid-cols-12">
+      <div class="space-y-6 lg:col-span-7">
+        <section class="glass rounded-3xl p-5 sm:p-6">
+          <h2 class="mb-4 text-lg font-extrabold" data-km="2. ព័ត៌មានគណនី" data-en="2. Account information"></h2>
+          <div id="accountFields" class="grid gap-3"></div>
+        </section>
+        <section class="glass rounded-3xl p-5 sm:p-6">
+          <h2 class="mb-4 text-lg font-extrabold" data-km="3. ជ្រើសរើសកញ្ចប់" data-en="3. Select a package"></h2>
+          <div id="packages" class="grid grid-cols-2 gap-3 sm:grid-cols-3"></div>
+        </section>
+      </div>
+
+      <aside class="glass rounded-3xl p-5 lg:sticky lg:top-24 lg:col-span-5">
+        <h2 class="text-lg font-extrabold" data-km="4. សង្ខេប និងទូទាត់" data-en="4. Summary & payment"></h2>
+        <div class="mt-4 space-y-2 rounded-2xl border border-white/10 bg-[#100c1d] p-4 text-sm">
+          <div class="flex justify-between"><span class="text-slate-400" data-km="ហ្គេម" data-en="Game"></span><b id="summaryGame"></b></div>
+          <div class="flex justify-between"><span class="text-slate-400" data-km="គណនី" data-en="Account"></span><b id="summaryAccount" class="text-cyan-300">—</b></div>
+          <div class="flex justify-between"><span class="text-slate-400" data-km="កញ្ចប់" data-en="Package"></span><b id="summaryPackage">—</b></div>
+          <div class="flex items-end justify-between border-t border-white/10 pt-3"><span class="font-bold" data-km="សរុប" data-en="Total"></span><div class="text-right"><b id="usd" class="text-xl text-pink-400">$0.00</b><small id="khr" class="block text-slate-400">0 ៛</small></div></div>
+        </div>
+
+        <div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <button class="pay pay-active rounded-xl border border-white/15 bg-[#100c1d] px-2 py-2 text-xs font-bold" data-pay="KHQR">KHQR</button>
+          <button class="pay rounded-xl border border-white/15 bg-[#100c1d] px-2 py-2 text-xs font-bold" data-pay="ABA Pay">ABA Pay</button>
+          <button class="pay rounded-xl border border-white/15 bg-[#100c1d] px-2 py-2 text-xs font-bold" data-pay="Wing">Wing</button>
+          <button class="pay rounded-xl border border-white/15 bg-[#100c1d] px-2 py-2 text-xs font-bold" data-pay="ACLEDA">ACLEDA</button>
+        </div>
+
+        <div class="mt-4 rounded-2xl bg-white p-4 text-center text-slate-900">
+          <div class="rounded-xl bg-gradient-to-r from-pink-600 to-purple-600 py-2 text-sm font-extrabold text-white">NZ STORE • <span id="payName">KHQR</span></div>
+          <div class="mt-3 flex h-52 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-pink-300 bg-pink-50">
+            <img id="qrImage" class="hidden h-full w-full object-contain" alt="Payment QR">
+            <div id="qrEmpty" class="px-6 text-xs text-slate-500" data-km="បញ្ចូលរូបភាព QR របស់អ្នក" data-en="Upload your payment QR image"></div>
+          </div>
+          <label class="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-pink-100 px-4 py-2 text-xs font-bold text-pink-700">
+            <i data-lucide="upload" class="h-4 w-4"></i><span data-km="ប្តូររូបភាព QR" data-en="Upload QR"></span>
+            <input id="qrUpload" type="file" accept="image/*" class="hidden">
+          </label>
+        </div>
+
+        <input id="paymentRef" class="mt-4 w-full rounded-xl border border-white/15 bg-[#100c1d] px-3 py-3 text-sm" placeholder="Payment reference / Transaction ID (optional)">
+        <label class="mt-3 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-cyan-400/50 px-4 py-3 text-xs font-bold text-cyan-300">
+          <i data-lucide="receipt" class="h-4 w-4"></i><span id="receiptName" data-km="ភ្ជាប់វិក្កយបត្របង់ប្រាក់" data-en="Attach payment receipt"></span>
+          <input id="receiptUpload" type="file" accept="image/*" class="hidden">
+        </label>
+        <button id="confirmBtn" class="mt-4 w-full rounded-2xl bg-gradient-to-r from-pink-500 to-cyan-500 py-3.5 font-extrabold shadow-lg" data-km="បញ្ជាក់ការកុម្ម៉ង់" data-en="Confirm Order"></button>
+      </aside>
+    </div>
+  </main>
+
+  <div id="successModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+    <div class="glass w-full max-w-md rounded-3xl p-6 text-center">
+      <i data-lucide="circle-check-big" class="mx-auto h-14 w-14 text-emerald-400"></i>
+      <h3 class="mt-3 text-xl font-extrabold" data-km="បានបញ្ជូនការកុម្ម៉ង់!" data-en="Order submitted!"></h3>
+      <p id="successDetails" class="mt-3 rounded-2xl bg-[#100c1d] p-4 text-left text-sm"></p>
+      <button id="doneBtn" class="mt-4 w-full rounded-xl bg-pink-500 py-3 font-bold" data-km="រួចរាល់" data-en="Done"></button>
+    </div>
+  </div>
+
+  <script>
+    const KHR_RATE = 4100;
+    let lang = "km";
+    let selectedGame = "freefire";
+    let selectedPackage = null;
+    let selectedPay = "KHQR";
+    let receiptName = "";
+
+    const catalog = {
+      freefire: { name: "Free Fire", icon: "flame", fields: ["Player ID", "Server"], packages: [
+        ["25 Diamonds", .30], ["100 Diamonds", 1], ["310 Diamonds", 3], ["520 Diamonds", 5], ["1060 Diamonds", 10], ["2180 Diamonds", 20], ["Weekly Membership", 1.8], ["Monthly Membership", 8.5]
+      ]},
+      mlbb: { name: "Mobile Legends", icon: "swords", fields: ["User ID", "Zone ID"], packages: [
+        ["55 Diamonds", 1], ["165 Diamonds", 2.8], ["275 Diamonds", 4.5], ["565 Diamonds", 9], ["1155 Diamonds", 18], ["2365 Diamonds", 36], ["Weekly Diamond Pass", 1.8], ["Starlight Pass", 5]
+      ]},
+      roblox: { name: "Roblox", icon: "box", fields: ["Roblox Username"], packages: [
+        ["80 Robux", 1.1], ["400 Robux", 5], ["800 Robux", 10], ["1700 Robux", 20], ["4500 Robux", 50], ["Roblox Premium", 5.5]
+      ]}
+    };
+
+    const gamesEl = document.getElementById("games");
+    const packagesEl = document.getElementById("packages");
+    const accountFields = document.getElementById("accountFields");
+
+    function renderGames() {
+      gamesEl.innerHTML = Object.entries(catalog).map(([key, game]) => `
+        <button class="glass flex items-center gap-3 rounded-2xl p-4 text-left ${key === selectedGame ? "game-active" : ""}" data-game="${key}">
+          <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-pink-500 to-cyan-500"><i data-lucide="${game.icon}"></i></span>
+          <b>${game.name}</b>
+        </button>`).join("");
+      gamesEl.querySelectorAll("[data-game]").forEach(btn => btn.onclick = () => selectGame(btn.dataset.game));
+    }
+
+    function renderAccountFields() {
+      const game = catalog[selectedGame];
+      accountFields.innerHTML = game.fields.map((field, index) => `
+        <input id="field${index}" class="w-full rounded-xl border border-white/15 bg-[#100c1d] px-3 py-3 text-sm" placeholder="${field}">
+      `).join("");
+      accountFields.querySelectorAll("input").forEach(input => input.oninput = updateSummary);
+      updateSummary();
+    }
+
+    function renderPackages() {
+      const game = catalog[selectedGame];
+      if (!selectedPackage || selectedPackage.game !== selectedGame) selectedPackage = { game: selectedGame, name: game.packages[0][0], price: game.packages[0][1] };
+      packagesEl.innerHTML = game.packages.map(([name, price]) => `
+        <button class="rounded-2xl border border-white/15 bg-[#100c1d] p-3 text-left transition ${selectedPackage.name === name ? "pkg-active" : ""}" data-name="${name}" data-price="${price}">
+          <b class="block text-sm">${name}</b><span class="mt-1 block text-xs text-cyan-300">$${price.toFixed(2)}</span>
+        </button>`).join("");
+      packagesEl.querySelectorAll("[data-name]").forEach(btn => btn.onclick = () => {
+        selectedPackage = { game: selectedGame, name: btn.dataset.name, price: Number(btn.dataset.price) };
+        renderPackages(); updateSummary();
+      });
+      updateSummary();
+    }
+
+    function selectGame(key) {
+      selectedGame = key;
+      selectedPackage = null;
+      renderGames(); renderAccountFields(); renderPackages();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function updateSummary() {
+      document.getElementById("summaryGame").textContent = catalog[selectedGame].name;
+      const values = [...accountFields.querySelectorAll("input")].map(input => input.value.trim()).filter(Boolean);
+      document.getElementById("summaryAccount").textContent = values.join(" • ") || "—";
+      document.getElementById("summaryPackage").textContent = selectedPackage ? selectedPackage.name : "—";
+      const price = selectedPackage ? selectedPackage.price : 0;
+      document.getElementById("usd").textContent = `$${price.toFixed(2)}`;
+      document.getElementById("khr").textContent = `${Math.round(price * KHR_RATE).toLocaleString()} ៛`;
+    }
+
+    document.querySelectorAll(".pay").forEach(btn => btn.onclick = () => {
+      document.querySelectorAll(".pay").forEach(b => b.classList.remove("pay-active"));
+      btn.classList.add("pay-active");
+      selectedPay = btn.dataset.pay;
+      document.getElementById("payName").textContent = selectedPay;
+    });
+
+    document.getElementById("qrUpload").onchange = event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        localStorage.setItem("nz_store_qr", reader.result);
+        loadQr();
+        showToast(lang === "km" ? "បានរក្សាទុក QR" : "QR saved");
+      };
+      reader.readAsDataURL(file);
+    };
+
+    function loadQr() {
+      const saved = localStorage.getItem("nz_store_qr");
+      if (saved) {
+        const img = document.getElementById("qrImage");
+        img.src = saved; img.classList.remove("hidden");
+        document.getElementById("qrEmpty").classList.add("hidden");
+      }
+    }
+
+    document.getElementById("receiptUpload").onchange = event => {
+      const file = event.target.files[0];
+      if (file) {
+        receiptName = file.name;
+        document.getElementById("receiptName").textContent = file.name;
+      }
+    };
+
+    document.getElementById("confirmBtn").onclick = () => {
+      const values = [...accountFields.querySelectorAll("input")].map(input => input.value.trim());
+      if (values.some(value => !value)) {
+        showToast(lang === "km" ? "សូមបញ្ចូលព័ត៌មានគណនី!" : "Please enter account information!", true);
+        return;
+      }
+      if (!selectedPackage) return;
+      const account = values.join(" • ");
+      const ref = document.getElementById("paymentRef").value.trim();
+      const order = { id: "NZ-" + Math.floor(100000 + Math.random() * 900000), game: catalog[selectedGame].name, account, package: selectedPackage.name, usd: selectedPackage.price, pay: selectedPay, ref: ref || receiptName || "-", date: new Date().toLocaleString() };
+      const orders = JSON.parse(localStorage.getItem("nz_store_orders") || "[]");
+      orders.unshift(order);
+      localStorage.setItem("nz_store_orders", JSON.stringify(orders.slice(0, 20)));
+      document.getElementById("successDetails").innerHTML = `
+        <b>${order.id}</b><br>${order.game}<br>${order.account}<br>${order.package}<br>${order.pay} • $${order.usd.toFixed(2)}<br><span class="text-slate-400">${order.ref}</span>`;
+      document.getElementById("successModal").classList.remove("hidden");
+      document.getElementById("successModal").classList.add("flex");
+    };
+
+    document.getElementById("doneBtn").onclick = () => {
+      document.getElementById("successModal").classList.add("hidden");
+      document.getElementById("successModal").classList.remove("flex");
+    };
+
+    document.getElementById("langBtn").onclick = () => {
+      lang = lang === "km" ? "en" : "km";
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-km][data-en]").forEach(el => el.textContent = el.dataset[lang]);
+      if (window.lucide) lucide.createIcons();
+    };
+
+    function showToast(message, error = false) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.className = `fixed right-4 top-20 z-50 max-w-sm rounded-xl border px-4 py-3 text-sm font-bold shadow-2xl ${error ? "border-rose-400 bg-rose-700" : "border-cyan-400 bg-slate-900"}`;
+      setTimeout(() => toast.classList.add("hidden"), 3200);
+    }
+
+    renderGames();
+    renderAccountFields();
+    renderPackages();
+    loadQr();
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>
