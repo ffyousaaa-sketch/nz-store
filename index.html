@@ -1,270 +1,735 @@
 <!DOCTYPE html>
-<html lang="km">
+<html lang="km" class="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090710">
+  <link rel="icon" href="data:,">
   <title>NZ STORE | Game Top-Up</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    if (window.tailwind) window.tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Kantumruy Pro"', '"Noto Sans Khmer"', "sans-serif"]
+          },
+          colors: {
+            neonPink: { 400: "#ff5ca8", 500: "#ff1e8a", 600: "#d9046c" },
+            neonCyan: { 400: "#22d3ee", 500: "#06b6d4" },
+            cyberBg: { 950: "#090710", 900: "#100c1d", 800: "#18122b", 700: "#231b3d" }
+          },
+          keyframes: {
+            float: { "0%, 100%": { transform: "translateY(0)" }, "50%": { transform: "translateY(-7px)" } }
+          },
+          animation: { float: "float 4s ease-in-out infinite" }
+        }
+      }
+    };
+  </script>
   <style>
-    :html, body { min-height: 100%; }
+    .hidden { display: none !important; }
+    .flex { display: flex; }
     body {
-      font-family: "Plus Jakarta Sans", "Noto Sans Khmer", sans-serif;
-      background: #090710;
-      color: #f7f5ff;
-      background-image: radial-gradient(circle at 10% 10%, rgba(255,30,138,.16), transparent 35%), radial-gradient(circle at 90% 20%, rgba(34,211,238,.13), transparent 35%);
+      font-family: "Plus Jakarta Sans", "Kantumruy Pro", "Noto Sans Khmer", sans-serif;
+      background-color: #090710;
+      background-image: radial-gradient(circle at 12% 10%, rgba(255,30,138,.16), transparent 42%), radial-gradient(circle at 88% 15%, rgba(34,211,238,.14), transparent 42%), radial-gradient(circle at 50% 90%, rgba(168,85,247,.14), transparent 50%);
+      background-attachment: fixed;
+      color: #f3f0ff;
     }
-    .glass { background: rgba(24,18,43,.82); border: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(14px); }
-    .game-active { border-color: #ff1e8a !important; box-shadow: 0 0 24px rgba(255,30,138,.28); }
-    .pkg-active { border-color: #22d3ee !important; background: rgba(34,211,238,.12); transform: translateY(-2px); }
-    .pay-active { border-color: #ff1e8a !important; background: rgba(255,30,138,.16); }
-    input, select { outline: none; }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #100c1d; }
+    ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #ff1e8a, #06b6d4); border-radius: 9999px; }
+    .glass-panel { background: rgba(24,18,43,.78); border: 1px solid rgba(255,255,255,.09); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+    .game-active { border-color: #ff1e8a !important; background: linear-gradient(135deg, rgba(255,30,138,.25), rgba(34,211,238,.12)) !important; box-shadow: 0 0 22px rgba(255,30,138,.24); }
+    .package-selected { border-color: #22d3ee !important; background: linear-gradient(145deg, rgba(34,211,238,.18), rgba(255,30,138,.18)) !important; box-shadow: 0 0 18px rgba(34,211,238,.22); }
+    .pay-active { border-color: #ff1e8a !important; background: rgba(255,30,138,.18) !important; color: white !important; }
   </style>
 </head>
-<body>
-  <div id="toast" class="fixed right-4 top-20 z-50 hidden max-w-sm rounded-xl border border-white/10 bg-slate-900 px-4 py-3 text-sm font-bold shadow-2xl"></div>
+<body class="min-h-screen flex flex-col selection:bg-neonPink-500 selection:text-white">
+  <div id="toast-container" class="fixed top-20 right-4 z-[60] flex w-full max-w-sm flex-col gap-2.5 pointer-events-none" aria-live="polite"></div>
 
-  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#100c1d]/90 backdrop-blur-xl">
-    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
-      <a href="#" class="flex items-center gap-3">
-        <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-pink-500 to-cyan-400"><i data-lucide="gem"></i></span>
-        <div>
-          <b class="text-xl text-pink-400">NZ STORE</b>
-          <p class="text-[11px] text-slate-400" data-km="ហាងលក់ពេជ្រហ្គេមរហ័សទាន់ចិត្ត" data-en="Fast & Trusted Game Top-Up"></p>
-        </div>
+  <header class="sticky top-0 z-40 glass-panel border-b border-white/10 shadow-xl">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+      <a href="#" class="group flex items-center gap-3" aria-label="NZ STORE home">
+        <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-tr from-neonPink-500 via-purple-600 to-neonCyan-400 text-white shadow-lg shadow-neonPink-500/30 transition-transform group-hover:scale-105"><i data-lucide="gem" class="h-6 w-6"></i></span>
+        <span>
+          <span class="block bg-gradient-to-r from-neonPink-400 to-neonCyan-400 bg-clip-text text-xl font-extrabold tracking-tight text-transparent sm:text-2xl">NZ STORE</span>
+          <span class="block text-[11px] font-medium text-gray-400" data-i18n="brandSubtitle"></span>
+        </span>
       </a>
-      <button id="langBtn" class="rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 px-3 py-2 text-sm font-bold">ខ្មែរ • EN</button>
+      <nav class="hidden items-center gap-1 rounded-2xl border border-white/10 bg-cyberBg-900/90 p-1.5 lg:flex" aria-label="Games">
+        <button type="button" class="rounded-xl px-3 py-1.5 text-xs font-bold text-gray-300 transition hover:bg-white/10 hover:text-white" data-game-link="freefire">Free Fire</button>
+        <button type="button" class="rounded-xl px-3 py-1.5 text-xs font-bold text-gray-300 transition hover:bg-white/10 hover:text-white" data-game-link="mlbb">Mobile Legends</button>
+        <button type="button" class="rounded-xl px-3 py-1.5 text-xs font-bold text-gray-300 transition hover:bg-white/10 hover:text-white" data-game-link="roblox">Roblox</button>
+      </nav>
+      <div class="flex items-center gap-2">
+        <button id="history-button" type="button" class="relative flex items-center gap-1.5 rounded-xl border border-white/15 bg-cyberBg-800 px-3 py-2 text-xs font-bold text-gray-200 transition hover:bg-cyberBg-700 sm:text-sm">
+          <i data-lucide="receipt" class="h-4 w-4 text-neonCyan-400"></i><span class="hidden sm:inline" data-i18n="btnHistory"></span>
+          <span id="history-badge" class="hidden h-5 min-w-5 items-center justify-center rounded-full bg-gradient-to-r from-neonPink-500 to-neonCyan-500 px-1 text-[10px] font-extrabold text-white"></span>
+        </button>
+        <button id="lang-toggle-btn" type="button" class="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-neonPink-500 to-purple-600 px-3 py-2 text-xs font-extrabold text-white shadow-lg shadow-neonPink-500/25 transition hover:opacity-90 sm:text-sm">
+          <i data-lucide="languages" class="h-4 w-4"></i><span id="lang-label">ខ្មែរ • EN</span>
+        </button>
+      </div>
     </div>
   </header>
 
-  <main class="mx-auto max-w-7xl px-4 pb-16">
-    <section class="mt-6 overflow-hidden rounded-3xl border border-pink-500/30 bg-gradient-to-br from-[#18122b] to-[#100c1d] p-6 sm:p-10">
-      <div class="max-w-3xl">
-        <span class="rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 text-xs font-bold text-cyan-300" data-km="បញ្ចូលពេជ្រស្វ័យប្រវត្តិ 24/7" data-en="Automated 24/7 Top-Up"></span>
-        <h1 class="mt-4 text-3xl font-extrabold sm:text-5xl" data-km="បញ្ចូលពេជ្រហ្គេមរហ័សទាន់ចិត្ត" data-en="Instant Game Top-Up"></h1>
-        <p class="mt-3 max-w-2xl text-sm leading-7 text-slate-300" data-km="Free Fire, Mobile Legends និង Roblox — ទូទាត់តាម KHQR ហើយផ្ទៀងផ្ទាត់ដោយដៃ។" data-en="Free Fire, Mobile Legends, and Roblox — pay by KHQR and verify manually."></p>
+  <main class="mx-auto w-full max-w-7xl flex-grow px-4 pb-16 sm:px-6 lg:px-8">
+    <section class="relative mt-6 overflow-hidden rounded-3xl border border-neonPink-500/30 bg-gradient-to-br from-cyberBg-800 via-[#1f1235] to-cyberBg-900 p-6 shadow-2xl sm:mt-8 sm:p-10">
+      <div class="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-neonPink-500/20 blur-3xl"></div>
+      <div class="pointer-events-none absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-neonCyan-400/15 blur-3xl"></div>
+      <div class="relative z-10 grid items-center gap-8 lg:grid-cols-12">
+        <div class="space-y-4 lg:col-span-7">
+          <span class="inline-flex items-center gap-2 rounded-full border border-neonCyan-400/30 bg-neonCyan-400/10 px-3.5 py-1.5 text-xs font-bold text-neonCyan-400 sm:text-sm">
+            <span class="h-2 w-2 animate-pulse rounded-full bg-neonCyan-400"></span><span data-i18n="heroBadge"></span>
+          </span>
+          <h1 class="text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-5xl"><span data-i18n="heroTitle"></span><span class="bg-gradient-to-r from-neonPink-400 via-pink-300 to-neonCyan-400 bg-clip-text text-transparent"> NZ STORE</span></h1>
+          <p class="max-w-2xl text-sm leading-7 text-gray-300 sm:text-base" data-i18n="heroDesc"></p>
+          <a href="#topup-section" class="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-neonPink-500 to-purple-600 px-6 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-neonPink-500/35 transition hover:opacity-90 sm:text-base">
+            <i data-lucide="zap" class="h-5 w-5"></i><span data-i18n="heroCta"></span>
+          </a>
+        </div>
+        <div class="grid animate-float grid-cols-3 gap-3 lg:col-span-5">
+          <button type="button" data-game-link="freefire" class="rounded-2xl border border-orange-500/40 bg-cyberBg-900/90 p-3.5 text-center shadow-lg transition hover:scale-105 sm:p-4">
+            <span class="mx-auto mb-2.5 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 to-rose-600"><i data-lucide="flame" class="h-7 w-7"></i></span><span class="block text-xs font-extrabold sm:text-sm">Free Fire</span>
+          </button>
+          <button type="button" data-game-link="mlbb" class="translate-y-2.5 rounded-2xl border border-neonCyan-400/40 bg-cyberBg-900/90 p-3.5 text-center shadow-lg transition hover:scale-105 sm:p-4">
+            <span class="mx-auto mb-2.5 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600"><i data-lucide="swords" class="h-7 w-7"></i></span><span class="block text-xs font-extrabold sm:text-sm">Mobile Legends</span>
+          </button>
+          <button type="button" data-game-link="roblox" class="rounded-2xl border border-neonPink-500/40 bg-cyberBg-900/90 p-3.5 text-center shadow-lg transition hover:scale-105 sm:p-4">
+            <span class="mx-auto mb-2.5 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-neonPink-500 to-purple-600"><i data-lucide="box" class="h-7 w-7"></i></span><span class="block text-xs font-extrabold sm:text-sm">Roblox</span>
+          </button>
+        </div>
       </div>
     </section>
 
-    <section class="mt-8">
-      <h2 class="mb-3 text-lg font-extrabold" data-km="1. ជ្រើសរើសហ្គេម" data-en="1. Select a game"></h2>
+    <section id="topup-section" class="mt-8 scroll-mt-24">
+      <div class="mb-4 flex items-center gap-3"><span class="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-r from-neonPink-500 to-purple-600 text-sm font-extrabold shadow-lg shadow-neonPink-500/30">1</span><h2 class="font-bold text-gray-200" data-i18n="step1Title"></h2></div>
       <div id="games" class="grid gap-3 sm:grid-cols-3"></div>
     </section>
 
     <div class="mt-8 grid items-start gap-6 lg:grid-cols-12">
       <div class="space-y-6 lg:col-span-7">
-        <section class="glass rounded-3xl p-5 sm:p-6">
-          <h2 class="mb-4 text-lg font-extrabold" data-km="2. ព័ត៌មានគណនី" data-en="2. Account information"></h2>
-          <div id="accountFields" class="grid gap-3"></div>
+        <section class="glass-panel rounded-3xl p-5 sm:p-6">
+          <div class="mb-4 flex items-center gap-3"><span class="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-r from-neonPink-500 to-purple-600 text-sm font-extrabold">2</span><h2 class="text-lg font-extrabold" data-i18n="step2Title"></h2></div>
+          <div id="account-fields" class="grid gap-3 sm:grid-cols-2"></div>
         </section>
-        <section class="glass rounded-3xl p-5 sm:p-6">
-          <h2 class="mb-4 text-lg font-extrabold" data-km="3. ជ្រើសរើសកញ្ចប់" data-en="3. Select a package"></h2>
+        <section class="glass-panel rounded-3xl p-5 sm:p-6">
+          <div class="mb-4 flex items-center gap-3"><span class="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-r from-neonPink-500 to-purple-600 text-sm font-extrabold">3</span><h2 class="text-lg font-extrabold" data-i18n="step3Title"></h2></div>
           <div id="packages" class="grid grid-cols-2 gap-3 sm:grid-cols-3"></div>
+          <p class="mt-4 text-xs text-gray-400" data-i18n="rateNote"></p>
         </section>
       </div>
 
-      <aside class="glass rounded-3xl p-5 lg:sticky lg:top-24 lg:col-span-5">
-        <h2 class="text-lg font-extrabold" data-km="4. សង្ខេប និងទូទាត់" data-en="4. Summary & payment"></h2>
-        <div class="mt-4 space-y-2 rounded-2xl border border-white/10 bg-[#100c1d] p-4 text-sm">
-          <div class="flex justify-between"><span class="text-slate-400" data-km="ហ្គេម" data-en="Game"></span><b id="summaryGame"></b></div>
-          <div class="flex justify-between"><span class="text-slate-400" data-km="គណនី" data-en="Account"></span><b id="summaryAccount" class="text-cyan-300">—</b></div>
-          <div class="flex justify-between"><span class="text-slate-400" data-km="កញ្ចប់" data-en="Package"></span><b id="summaryPackage">—</b></div>
-          <div class="flex items-end justify-between border-t border-white/10 pt-3"><span class="font-bold" data-km="សរុប" data-en="Total"></span><div class="text-right"><b id="usd" class="text-xl text-pink-400">$0.00</b><small id="khr" class="block text-slate-400">0 ៛</small></div></div>
+      <aside class="glass-panel rounded-3xl p-5 sm:p-6 lg:sticky lg:top-24 lg:col-span-5">
+        <div class="flex items-center gap-3"><span class="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-r from-neonPink-500 to-purple-600 text-sm font-extrabold">4</span><div><h2 class="text-lg font-extrabold" data-i18n="step4Title"></h2><p class="mt-0.5 text-xs text-gray-400" data-i18n="step4Sub"></p></div></div>
+        <div class="mt-4 space-y-3 rounded-2xl border border-white/10 bg-cyberBg-900 p-4 text-sm">
+          <div class="flex justify-between gap-3"><span class="text-gray-400" data-i18n="sumGame"></span><b id="summary-game" class="text-right"></b></div>
+          <div class="flex justify-between gap-3"><span class="text-gray-400" data-i18n="sumId"></span><b id="summary-account" class="max-w-[65%] break-words text-right text-neonCyan-400">—</b></div>
+          <div class="flex justify-between gap-3"><span class="text-gray-400" data-i18n="sumPackage"></span><b id="summary-package" class="text-right">—</b></div>
+          <div class="flex items-end justify-between border-t border-white/10 pt-3"><span class="font-bold" data-i18n="sumTotal"></span><span class="text-right"><b id="summary-usd" class="text-xl font-extrabold text-neonPink-400">$0.00</b><small id="summary-khr" class="block text-xs font-semibold text-gray-400">0 ៛</small></span></div>
         </div>
 
-        <div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <button class="pay pay-active rounded-xl border border-white/15 bg-[#100c1d] px-2 py-2 text-xs font-bold" data-pay="KHQR">KHQR</button>
-          <button class="pay rounded-xl border border-white/15 bg-[#100c1d] px-2 py-2 text-xs font-bold" data-pay="ABA Pay">ABA Pay</button>
-          <button class="pay rounded-xl border border-white/15 bg-[#100c1d] px-2 py-2 text-xs font-bold" data-pay="Wing">Wing</button>
-          <button class="pay rounded-xl border border-white/15 bg-[#100c1d] px-2 py-2 text-xs font-bold" data-pay="ACLEDA">ACLEDA</button>
+        <div class="mb-2 mt-4 text-xs font-bold text-gray-300" data-i18n="payMethodLabel"></div>
+        <div id="payment-methods" class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <button type="button" data-payment="KHQR" class="pay-active rounded-xl border border-white/15 bg-cyberBg-900 px-2 py-2 text-xs font-extrabold transition">KHQR</button>
+          <button type="button" data-payment="ABA Pay" class="rounded-xl border border-white/15 bg-cyberBg-900 px-2 py-2 text-xs font-extrabold text-gray-300 transition">ABA Pay</button>
+          <button type="button" data-payment="Wing" class="rounded-xl border border-white/15 bg-cyberBg-900 px-2 py-2 text-xs font-extrabold text-gray-300 transition">Wing</button>
+          <button type="button" data-payment="ACLEDA" class="rounded-xl border border-white/15 bg-cyberBg-900 px-2 py-2 text-xs font-extrabold text-gray-300 transition">ACLEDA</button>
         </div>
 
-        <div class="mt-4 rounded-2xl bg-white p-4 text-center text-slate-900">
-          <div class="rounded-xl bg-gradient-to-r from-pink-600 to-purple-600 py-2 text-sm font-extrabold text-white">NZ STORE • <span id="payName">KHQR</span></div>
-          <div class="mt-3 flex h-52 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-pink-300 bg-pink-50">
-            <img id="qrImage" class="hidden h-full w-full object-contain" alt="Payment QR">
-            <div id="qrEmpty" class="px-6 text-xs text-slate-500" data-km="បញ្ចូលរូបភាព QR របស់អ្នក" data-en="Upload your payment QR image"></div>
+        <div class="mt-4 rounded-2xl border-2 border-neonPink-500 bg-white p-4 text-center text-gray-900 shadow-xl">
+          <div class="mb-3 flex items-center justify-between rounded-xl bg-gradient-to-r from-neonPink-600 to-purple-600 px-3.5 py-2 text-white shadow"><b class="text-xs tracking-wider">NZ STORE • <span id="active-payment">KHQR</span></b><span class="rounded bg-black/25 px-2 py-0.5 text-[10px] font-bold">SCAN TO PAY</span></div>
+          <div class="mx-auto flex h-48 w-48 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-pink-300 bg-pink-50">
+            <img id="payment-qr" alt="NZ STORE payment QR" class="hidden h-full w-full object-contain p-1">
+            <p id="qr-empty" class="px-5 text-xs text-gray-500" data-i18n="qrEmpty"></p>
           </div>
-          <label class="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-pink-100 px-4 py-2 text-xs font-bold text-pink-700">
-            <i data-lucide="upload" class="h-4 w-4"></i><span data-km="ប្តូររូបភាព QR" data-en="Upload QR"></span>
-            <input id="qrUpload" type="file" accept="image/*" class="hidden">
-          </label>
+          <p class="mt-2.5 text-sm font-extrabold">NZ STORE</p><p class="mt-0.5 text-[11px] text-gray-500" data-i18n="qrHint"></p>
+          <div class="mt-3 flex flex-wrap justify-center gap-2 border-t border-gray-200 pt-3">
+            <label for="qr-upload" class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-pink-100 px-3.5 py-1.5 text-xs font-extrabold text-pink-700 transition hover:bg-pink-200"><i data-lucide="image-plus" class="h-4 w-4"></i><span data-i18n="uploadQr"></span></label>
+            <button id="reset-qr" type="button" class="hidden rounded-xl bg-gray-100 px-3 py-1.5 text-xs font-bold text-gray-600 transition hover:bg-gray-200" data-i18n="resetQr"></button>
+          </div>
+          <input type="file" id="qr-upload" accept="image/*" class="hidden">
         </div>
 
-        <input id="paymentRef" class="mt-4 w-full rounded-xl border border-white/15 bg-[#100c1d] px-3 py-3 text-sm" placeholder="Payment reference / Transaction ID (optional)">
-        <label class="mt-3 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-cyan-400/50 px-4 py-3 text-xs font-bold text-cyan-300">
-          <i data-lucide="receipt" class="h-4 w-4"></i><span id="receiptName" data-km="ភ្ជាប់វិក្កយបត្របង់ប្រាក់" data-en="Attach payment receipt"></span>
-          <input id="receiptUpload" type="file" accept="image/*" class="hidden">
-        </label>
-        <button id="confirmBtn" class="mt-4 w-full rounded-2xl bg-gradient-to-r from-pink-500 to-cyan-500 py-3.5 font-extrabold shadow-lg" data-km="បញ្ជាក់ការកុម្ម៉ង់" data-en="Confirm Order"></button>
+        <div class="mt-4 space-y-3">
+          <label class="block text-xs font-bold text-gray-300" for="payment-reference" data-i18n="refLabel"></label>
+          <input id="payment-reference" type="text" class="w-full rounded-xl border border-white/15 bg-cyberBg-900 px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:border-neonCyan-400 focus:outline-none" data-i18n-placeholder="refPlaceholder">
+          <div>
+            <p class="mb-1.5 text-xs font-bold text-gray-300" data-i18n="receiptLabel"></p>
+            <label for="receipt-upload" class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-neonCyan-400/50 bg-cyberBg-900/80 px-4 py-2.5 text-xs font-bold text-neonCyan-400 transition hover:border-neonCyan-400"><i data-lucide="upload-cloud" class="h-4 w-4"></i><span id="receipt-file-name" data-i18n="receiptChoose"></span></label>
+            <input type="file" id="receipt-upload" accept="image/*" class="hidden">
+            <div id="receipt-preview" class="mt-2.5 hidden items-center gap-3 rounded-xl border border-white/15 bg-cyberBg-900 p-2">
+              <img id="receipt-image" alt="Payment receipt preview" class="h-12 w-12 rounded-lg border border-white/20 object-cover">
+              <div class="min-w-0 flex-1"><p id="receipt-preview-name" class="truncate text-xs font-bold"></p><p class="text-[10px] font-semibold text-green-400" data-i18n="receiptReady"></p></div>
+              <button id="clear-receipt" type="button" class="rounded-lg p-1.5 text-gray-300 transition hover:bg-rose-500/20 hover:text-rose-400" aria-label="Remove receipt"><i data-lucide="trash-2" class="h-4 w-4"></i></button>
+            </div>
+          </div>
+        </div>
+        <button id="confirm-order" type="button" class="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-neonPink-500 via-purple-600 to-neonCyan-500 px-6 py-3.5 text-base font-extrabold text-white shadow-lg shadow-neonPink-500/35 transition hover:opacity-95 active:scale-[.99]"><i data-lucide="check-circle-2" class="h-5 w-5"></i><span data-i18n="confirmOrder"></span></button>
+        <p class="mt-3 text-center text-[11px] leading-5 text-amber-200/80" data-i18n="localOrderNotice"></p>
       </aside>
     </div>
+
+    <section class="mt-16">
+      <div class="mx-auto mb-8 max-w-2xl text-center"><h2 class="text-2xl font-extrabold text-white sm:text-3xl" data-i18n="guideTitle"></h2><p class="mt-1.5 text-sm text-gray-400" data-i18n="guideSub"></p></div>
+      <div class="grid gap-6 md:grid-cols-3">
+        <article class="glass-panel rounded-3xl p-6 text-center"><span class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-neonPink-500/30 bg-neonPink-500/15 text-neonPink-400"><i data-lucide="user-check" class="h-7 w-7"></i></span><h3 class="mb-2 text-lg font-extrabold" data-i18n="guide1Title"></h3><p class="text-xs leading-relaxed text-gray-400 sm:text-sm" data-i18n="guide1Desc"></p></article>
+        <article class="glass-panel rounded-3xl p-6 text-center"><span class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-neonCyan-400/30 bg-neonCyan-400/15 text-neonCyan-400"><i data-lucide="scan-line" class="h-7 w-7"></i></span><h3 class="mb-2 text-lg font-extrabold" data-i18n="guide2Title"></h3><p class="text-xs leading-relaxed text-gray-400 sm:text-sm" data-i18n="guide2Desc"></p></article>
+        <article class="glass-panel rounded-3xl p-6 text-center"><span class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-purple-500/30 bg-purple-500/15 text-purple-400"><i data-lucide="sparkles" class="h-7 w-7"></i></span><h3 class="mb-2 text-lg font-extrabold" data-i18n="guide3Title"></h3><p class="text-xs leading-relaxed text-gray-400 sm:text-sm" data-i18n="guide3Desc"></p></article>
+      </div>
+    </section>
   </main>
 
-  <div id="successModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
-    <div class="glass w-full max-w-md rounded-3xl p-6 text-center">
-      <i data-lucide="circle-check-big" class="mx-auto h-14 w-14 text-emerald-400"></i>
-      <h3 class="mt-3 text-xl font-extrabold" data-km="បានបញ្ជូនការកុម្ម៉ង់!" data-en="Order submitted!"></h3>
-      <p id="successDetails" class="mt-3 rounded-2xl bg-[#100c1d] p-4 text-left text-sm"></p>
-      <button id="doneBtn" class="mt-4 w-full rounded-xl bg-pink-500 py-3 font-bold" data-km="រួចរាល់" data-en="Done"></button>
+  <footer class="glass-panel mt-auto border-t border-white/10">
+    <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 px-4 py-8 sm:px-6 md:flex-row lg:px-8">
+      <div class="text-center md:text-left"><b class="bg-gradient-to-r from-neonPink-400 to-neonCyan-400 bg-clip-text text-lg font-extrabold text-transparent">NZ STORE</b><p class="text-xs text-gray-400" data-i18n="footerTagline"></p></div>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <a href="https://t.me/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-xl border border-sky-500/40 bg-sky-500/20 px-4 py-2 text-xs font-bold text-sky-300 transition hover:bg-sky-500/30"><i data-lucide="send" class="h-4 w-4"></i>Telegram</a>
+        <a href="https://facebook.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-xl border border-blue-500/40 bg-blue-600/20 px-4 py-2 text-xs font-bold text-blue-300 transition hover:bg-blue-600/30"><i data-lucide="facebook" class="h-4 w-4"></i>Facebook</a>
+        <span class="inline-flex items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/15 px-4 py-2 text-xs font-bold text-emerald-300"><i data-lucide="headphones" class="h-4 w-4"></i><span data-i18n="support247"></span></span>
+      </div>
     </div>
+    <div class="border-t border-white/10 px-4 py-5 text-center text-xs text-gray-500">© 2026 <strong class="text-neonPink-400">NZ STORE</strong>. <span data-i18n="footerRights"></span></div>
+  </footer>
+
+  <div id="success-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="success-title">
+    <div class="glass-panel w-full max-w-md rounded-3xl border border-neonCyan-400/40 p-6 text-center shadow-2xl">
+      <span class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-emerald-400/40 bg-emerald-500/20 text-emerald-400"><i data-lucide="check-circle" class="h-10 w-10"></i></span>
+      <h2 id="success-title" class="mb-1 text-xl font-extrabold" data-i18n="successTitle"></h2><p class="mb-4 text-xs text-gray-400 sm:text-sm" data-i18n="successDesc"></p>
+      <div id="success-details" class="mb-5 space-y-2 rounded-2xl border border-white/10 bg-cyberBg-900 p-4 text-left text-xs sm:text-sm"></div>
+      <div class="flex gap-2.5"><button id="view-orders" type="button" class="flex-1 rounded-xl bg-white/10 py-3 text-xs font-bold transition hover:bg-white/15 sm:text-sm" data-i18n="viewOrders"></button><button id="close-success" type="button" class="flex-1 rounded-xl bg-gradient-to-r from-neonPink-500 to-purple-600 py-3 text-xs font-extrabold transition hover:opacity-90 sm:text-sm" data-i18n="done"></button></div>
+    </div>
+  </div>
+
+  <div id="history-drawer" class="fixed inset-0 z-50 hidden justify-end bg-black/70 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="history-title">
+    <section class="flex h-full w-full max-w-md flex-col border-l border-white/15 bg-cyberBg-800 p-6 shadow-2xl">
+      <div class="mb-4 flex items-center justify-between border-b border-white/10 pb-4">
+        <div><h2 id="history-title" class="text-lg font-extrabold" data-i18n="historyTitle"></h2><p class="text-[11px] text-gray-400" data-i18n="historySub"></p></div>
+        <button id="close-history" type="button" class="rounded-xl p-2 text-gray-400 transition hover:bg-white/10" aria-label="Close order history"><i data-lucide="x" class="h-5 w-5"></i></button>
+      </div>
+      <div id="history-list" class="flex-1 space-y-3 overflow-y-auto pr-1"></div>
+      <div class="mt-4 flex items-center justify-between border-t border-white/10 pt-4"><button id="clear-history" type="button" class="cursor-pointer text-xs font-bold text-rose-400 transition hover:text-rose-300" data-i18n="clearHistory"></button><button id="close-history-bottom" type="button" class="rounded-xl bg-white/10 px-5 py-2 text-xs font-bold transition hover:bg-white/15" data-i18n="close"></button></div>
+    </section>
   </div>
 
   <script>
     const KHR_RATE = 4100;
-    let lang = "km";
-    let selectedGame = "freefire";
-    let selectedPackage = null;
-    let selectedPay = "KHQR";
-    let receiptName = "";
-
-    const catalog = {
-      freefire: { name: "Free Fire", icon: "flame", fields: ["Player ID", "Server"], packages: [
-        ["25 Diamonds", .30], ["100 Diamonds", 1], ["310 Diamonds", 3], ["520 Diamonds", 5], ["1060 Diamonds", 10], ["2180 Diamonds", 20], ["Weekly Membership", 1.8], ["Monthly Membership", 8.5]
-      ]},
-      mlbb: { name: "Mobile Legends", icon: "swords", fields: ["User ID", "Zone ID"], packages: [
-        ["55 Diamonds", 1], ["165 Diamonds", 2.8], ["275 Diamonds", 4.5], ["565 Diamonds", 9], ["1155 Diamonds", 18], ["2365 Diamonds", 36], ["Weekly Diamond Pass", 1.8], ["Starlight Pass", 5]
-      ]},
-      roblox: { name: "Roblox", icon: "box", fields: ["Roblox Username"], packages: [
-        ["80 Robux", 1.1], ["400 Robux", 5], ["800 Robux", 10], ["1700 Robux", 20], ["4500 Robux", 50], ["Roblox Premium", 5.5]
-      ]}
+    const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+    const STORAGE_KEYS = { qr: "nz_store_qr", orders: "nz_store_orders" };
+    const translations = {
+      km: {
+        brandSubtitle: "ហាងលក់ពេជ្រហ្គេមរហ័សទាន់ចិត្ត", btnHistory: "ការកុម្ម៉ង់របស់ខ្ញុំ",
+        heroBadge: "ជ្រើសរើសកញ្ចប់ • បង់ប្រាក់ដោយ KHQR", heroTitle: "បញ្ចូលពេជ្រហ្គេមរហ័សទាន់ចិត្តនៅ",
+        heroDesc: "សេវាកម្មបញ្ចូលពេជ្រ Free Fire, Mobile Legends និង Robux។ ជ្រើសរើសកញ្ចប់ បង់ប្រាក់តាមវិធីដែលអ្នកពេញចិត្ត ហើយផ្ញើការកុម្ម៉ង់របស់អ្នក។",
+        heroCta: "បញ្ចូលពេជ្រឥឡូវនេះ", step1Title: "ជ្រើសរើសហ្គេមដែលអ្នកចង់បញ្ចូល",
+        step2Title: "បញ្ចូលព័ត៌មានគណនីហ្គេម", step3Title: "ជ្រើសរើសកញ្ចប់ពេជ្រ / Robux",
+        rateNote: "អត្រាប្តូរប្រាក់: $1 = 4,100៛", step4Title: "សង្ខេបការកុម្ម៉ង់ និងទូទាត់ប្រាក់",
+        step4Sub: "ជ្រើសរើសវិធីបង់ប្រាក់ និងស្កេន QR ខាងក្រោម", sumGame: "ហ្គេម:",
+        sumId: "គណនី:", sumPackage: "កញ្ចប់:", sumTotal: "ទឹកប្រាក់សរុប:",
+        payMethodLabel: "ជ្រើសរើសវិធីទូទាត់ប្រាក់:", qrEmpty: "បញ្ចូលរូបភាព QR ទូទាត់ប្រាក់របស់អ្នក",
+        qrHint: "ស្កេន QR Code នេះតាមកម្មវិធីធនាគាររបស់អ្នក", uploadQr: "បញ្ចូលរូបភាព QR",
+        resetQr: "លុប QR", refLabel: "លេខយោងប្រតិបត្តិការ (ជាជម្រើស)",
+        refPlaceholder: "ឧទាហរណ៍៖ Transaction ID...", receiptLabel: "ភ្ជាប់រូបភាពវិក្កយបត្រ (ជាជម្រើស)",
+        receiptChoose: "ជ្រើសរើសរូបភាពវិក្កយបត្រ...", receiptReady: "រួចរាល់សម្រាប់ការផ្ទៀងផ្ទាត់",
+        confirmOrder: "បញ្ជាក់ការកុម្ម៉ង់", localOrderNotice: "ចំណាំ៖ ការកុម្ម៉ង់ត្រូវបានរក្សាទុកក្នុងកម្មវិធីរុករកនេះប៉ុណ្ណោះ ហើយមិនត្រូវបានផ្ញើទៅហាងទេ។",
+        guideTitle: "របៀបបញ្ចូលពេជ្រនៅ NZ STORE", guideSub: "ងាយស្រួល និងរហ័សត្រឹមតែ ៣ ជំហាន",
+        guide1Title: "១. បញ្ចូល ID និងជ្រើសរើសកញ្ចប់", guide1Desc: "ជ្រើសរើសហ្គេម បញ្ចូលព័ត៌មានគណនី ហើយរើសកញ្ចប់ដែលអ្នកត្រូវការ។",
+        guide2Title: "២. ស្កេន QR និងទូទាត់ប្រាក់", guide2Desc: "ស្កេន QR របស់ហាង ហើយភ្ជាប់វិក្កយបត្របង់ប្រាក់របស់អ្នក។",
+        guide3Title: "៣. រក្សាទុកព័ត៌មានការកុម្ម៉ង់", guide3Desc: "បញ្ជាក់ការកុម្ម៉ង់ ដើម្បីរក្សាទុកព័ត៌មាននៅលើកម្មវិធីរុករកនេះ។",
+        footerTagline: "សេវាកម្មបញ្ចូលពេជ្រហ្គេម Free Fire, Mobile Legends និង Roblox",
+        support247: "ជំនួយការ ២៤/៧", footerRights: "រក្សាសិទ្ធិគ្រប់យ៉ាង។",
+        successTitle: "បានរក្សាទុកការកុម្ម៉ង់!", successDesc: "ព័ត៌មាននេះត្រូវបានរក្សាទុកក្នុងប្រវត្តិក្នុងកម្មវិធីរុករកនេះ។ វាមិនមែនជាការបញ្ជាក់ការទូទាត់ ឬការបញ្ចូលពេជ្រទេ។",
+        viewOrders: "មើលប្រវត្តិការកុម្ម៉ង់", done: "រួចរាល់", historyTitle: "ប្រវត្តិការកុម្ម៉ង់",
+        historySub: "រក្សាទុកតែក្នុងកម្មវិធីរុករកនេះ", clearHistory: "សម្អាតប្រវត្តិ", close: "បិទ",
+        gameFreefire: "Free Fire", gameMlbb: "Mobile Legends", gameRoblox: "Roblox",
+        fieldPlayerId: "លេខ Player ID (UID)", fieldServer: "ម៉ាស៊ីនមេ (Server)",
+        fieldUserId: "លេខ User ID", fieldZoneId: "លេខ Zone ID (Server)", fieldUsername: "ឈ្មោះ Roblox Username",
+        placeholderPlayerId: "ឧទាហរណ៍៖ 1234567890", placeholderUserId: "ឧទាហរណ៍៖ 12345678",
+        placeholderZoneId: "ឧទាហរណ៍៖ 1234", placeholderUsername: "បញ្ចូលឈ្មោះ Roblox Username...",
+        selectServer: "ជ្រើសរើសម៉ាស៊ីនមេ", serverGlobal: "Global / SG", serverVietnam: "Vietnam (VN)", serverThailand: "Thailand (TH)",
+        bonusPopular: "ពេញនិយម", bonusBest: "តម្លៃល្អបំផុត",
+        errAccount: "សូមបញ្ចូលព័ត៌មានគណនីហ្គេមឱ្យបានពេញលេញ!", errPackage: "សូមជ្រើសរើសកញ្ចប់ជាមុនសិន!",
+        msgQrSaved: "បានរក្សាទុក QR នៅលើកម្មវិធីរុករកនេះ!", msgQrRemoved: "បានលុប QR រក្សាទុក។",
+        msgReceiptRemoved: "បានលុបរូបភាពវិក្កយបត្រ។", msgImageType: "សូមជ្រើសរើសឯកសាររូបភាព។",
+        msgImageSize: "រូបភាពត្រូវតែតូចជាង 5 MB។", msgStorageError: "មិនអាចរក្សាទុកទិន្នន័យបានទេ។ សូមពិនិត្យមើលទំហំផ្ទុកកម្មវិធីរុករក។",
+        noHistory: "មិនទាន់មានប្រវត្តិការកុម្ម៉ង់នៅឡើយទេ។", statusSaved: "បានរក្សាទុកក្នុងកម្មវិធីរុករក",
+        orderId: "លេខកុម្ម៉ង់", payment: "វិធីទូទាត់", paymentRef: "លេខយោង", date: "កាលបរិច្ឆេទ",
+        receiptAttached: "បានភ្ជាប់វិក្កយបត្រ", receiptMissing: "មិនបានភ្ជាប់វិក្កយបត្រ"
+      },
+      en: {
+        brandSubtitle: "Fast & Trusted Game Top-Up Store", btnHistory: "My Orders",
+        heroBadge: "Choose a package • Pay with KHQR", heroTitle: "Instant Game Top-Ups at",
+        heroDesc: "Top up Free Fire Diamonds, Mobile Legends Diamonds, and Roblox Robux. Choose a package, pay using your preferred method, and save your order details.",
+        heroCta: "Top-Up Now", step1Title: "Select the game you want to top up",
+        step2Title: "Enter Game Account Information", step3Title: "Choose a Diamond / Robux Package",
+        rateNote: "Exchange Rate: $1 = 4,100៛", step4Title: "Order Summary & Payment",
+        step4Sub: "Choose a payment method and scan the QR code below", sumGame: "Game:",
+        sumId: "Account:", sumPackage: "Package:", sumTotal: "Total Amount:",
+        payMethodLabel: "Select Payment Method:", qrEmpty: "Upload your payment QR image",
+        qrHint: "Scan this QR code with your banking app", uploadQr: "Upload QR Image",
+        resetQr: "Remove QR", refLabel: "Payment Reference (Optional)",
+        refPlaceholder: "e.g. Transaction ID...", receiptLabel: "Attach Payment Receipt (Optional)",
+        receiptChoose: "Choose receipt image...", receiptReady: "Ready for review",
+        confirmOrder: "Confirm Order", localOrderNotice: "Note: Orders are saved only in this browser and are not sent to the store.",
+        guideTitle: "How to Top-Up at NZ STORE", guideSub: "Easy and quick in just 3 steps",
+        guide1Title: "1. Enter ID & Select Package", guide1Desc: "Choose a game, enter the account information, and select the package you need.",
+        guide2Title: "2. Scan QR & Make Payment", guide2Desc: "Scan the store QR code and attach your payment receipt.",
+        guide3Title: "3. Save Your Order Details", guide3Desc: "Confirm the order to save its details in this browser.",
+        footerTagline: "Game top-ups for Free Fire, Mobile Legends, and Roblox",
+        support247: "24/7 Support", footerRights: "All rights reserved.",
+        successTitle: "Order Details Saved!", successDesc: "These details were saved in this browser's history. This is not payment confirmation or game-credit delivery.",
+        viewOrders: "View Order History", done: "Done", historyTitle: "Order History",
+        historySub: "Stored only in this browser", clearHistory: "Clear History", close: "Close",
+        gameFreefire: "Free Fire", gameMlbb: "Mobile Legends", gameRoblox: "Roblox",
+        fieldPlayerId: "Player ID (UID)", fieldServer: "Server",
+        fieldUserId: "User ID", fieldZoneId: "Zone ID (Server)", fieldUsername: "Roblox Username",
+        placeholderPlayerId: "e.g. 1234567890", placeholderUserId: "e.g. 12345678",
+        placeholderZoneId: "e.g. 1234", placeholderUsername: "Enter Roblox Username...",
+        selectServer: "Select server", serverGlobal: "Global / SG", serverVietnam: "Vietnam (VN)", serverThailand: "Thailand (TH)",
+        bonusPopular: "POPULAR", bonusBest: "BEST VALUE",
+        errAccount: "Please complete the game account information first!", errPackage: "Please select a package first!",
+        msgQrSaved: "QR saved in this browser!", msgQrRemoved: "Saved QR image removed.",
+        msgReceiptRemoved: "Receipt image removed.", msgImageType: "Please select an image file.",
+        msgImageSize: "Image must be smaller than 5 MB.", msgStorageError: "Could not save data. Check this browser's available storage.",
+        noHistory: "No order history yet.", statusSaved: "Saved in this browser",
+        orderId: "Order ID", payment: "Payment", paymentRef: "Reference", date: "Date",
+        receiptAttached: "Receipt attached", receiptMissing: "No receipt attached"
+      }
     };
 
-    const gamesEl = document.getElementById("games");
-    const packagesEl = document.getElementById("packages");
-    const accountFields = document.getElementById("accountFields");
+    const catalog = {
+      freefire: {
+        nameKey: "gameFreefire", icon: "flame", fields: [{ key: "playerId", labelKey: "fieldPlayerId", placeholderKey: "placeholderPlayerId", required: true }, { key: "server", labelKey: "fieldServer", type: "select", required: false }],
+        packages: [["25 Diamonds", .30], ["100 Diamonds", 1], ["310 Diamonds", 3], ["520 Diamonds", 5], ["1060 Diamonds", 10], ["2180 Diamonds", 20], ["Weekly Membership", 1.8], ["Monthly Membership", 8.5]]
+      },
+      mlbb: {
+        nameKey: "gameMlbb", icon: "swords", fields: [{ key: "playerId", labelKey: "fieldUserId", placeholderKey: "placeholderUserId", required: true }, { key: "zoneId", labelKey: "fieldZoneId", placeholderKey: "placeholderZoneId", required: true }],
+        packages: [["55 Diamonds", 1], ["165 Diamonds", 2.8], ["275 Diamonds", 4.5], ["565 Diamonds", 9], ["1155 Diamonds", 18], ["2365 Diamonds", 36], ["Weekly Diamond Pass", 1.8], ["Starlight Pass", 5]]
+      },
+      roblox: {
+        nameKey: "gameRoblox", icon: "box", fields: [{ key: "playerId", labelKey: "fieldUsername", placeholderKey: "placeholderUsername", required: true }],
+        packages: [["80 Robux", 1.1], ["400 Robux", 5], ["800 Robux", 10], ["1700 Robux", 20], ["4500 Robux", 50], ["Roblox Premium", 5.5]]
+      }
+    };
+
+    let currentLang = "km";
+    let selectedGame = "freefire";
+    let selectedPackage = null;
+    let selectedPayment = "KHQR";
+    let receiptFileName = "";
+    let receiptDataUrl = "";
+    const accountData = { playerId: "", zoneId: "", server: "" };
+    const $ = id => document.getElementById(id);
+    const t = key => translations[currentLang][key] || key;
+
+    function showToast(message, type = "info") {
+      const toast = document.createElement("div");
+      const color = type === "error" ? "border-rose-400 bg-rose-700" : type === "success" ? "border-emerald-400 bg-emerald-700" : "border-neonCyan-400 bg-cyberBg-900";
+      toast.className = `pointer-events-auto rounded-2xl border px-4 py-3 text-xs font-bold text-white shadow-2xl transition-opacity duration-300 sm:text-sm ${color}`;
+      toast.textContent = message;
+      $("toast-container").append(toast);
+      window.setTimeout(() => {
+        toast.classList.add("opacity-0");
+        window.setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function getOrders() {
+      try {
+        const orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.orders) || "[]");
+        if (!Array.isArray(orders)) throw new Error("Stored order history is not an array");
+        return orders;
+      } catch (error) {
+        console.error("Could not read order history:", error);
+        showToast(t("msgStorageError"), "error");
+        return [];
+      }
+    }
+
+    function applyTranslations() {
+      document.documentElement.lang = currentLang;
+      document.querySelectorAll("[data-i18n]").forEach(element => {
+        element.textContent = t(element.dataset.i18n);
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(element => {
+        element.placeholder = t(element.dataset.i18nPlaceholder);
+      });
+      $("lang-label").textContent = currentLang === "km" ? "ខ្មែរ • EN" : "EN • ខ្មែរ";
+      renderGames();
+      renderAccountFields();
+      renderPackages();
+      renderHistory();
+      updateSummary();
+      if (window.lucide) lucide.createIcons();
+    }
 
     function renderGames() {
-      gamesEl.innerHTML = Object.entries(catalog).map(([key, game]) => `
-        <button class="glass flex items-center gap-3 rounded-2xl p-4 text-left ${key === selectedGame ? "game-active" : ""}" data-game="${key}">
-          <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-pink-500 to-cyan-500"><i data-lucide="${game.icon}"></i></span>
-          <b>${game.name}</b>
-        </button>`).join("");
-      gamesEl.querySelectorAll("[data-game]").forEach(btn => btn.onclick = () => selectGame(btn.dataset.game));
+      const games = $("games");
+      games.replaceChildren();
+      Object.entries(catalog).forEach(([key, game]) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.game = key;
+        button.className = `glass-panel flex items-center gap-3 rounded-2xl p-4 text-left transition hover:-translate-y-0.5 ${key === selectedGame ? "game-active" : ""}`;
+        const iconWrap = document.createElement("span");
+        iconWrap.className = "flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-neonPink-500 to-neonCyan-500";
+        const icon = document.createElement("i");
+        icon.dataset.lucide = game.icon;
+        icon.className = "h-6 w-6";
+        iconWrap.append(icon);
+        const label = document.createElement("span");
+        label.className = "font-extrabold";
+        label.textContent = t(game.nameKey);
+        button.append(iconWrap, label);
+        button.addEventListener("click", () => selectGame(key));
+        games.append(button);
+      });
+      if (window.lucide) lucide.createIcons();
     }
 
     function renderAccountFields() {
-      const game = catalog[selectedGame];
-      accountFields.innerHTML = game.fields.map((field, index) => `
-        <input id="field${index}" class="w-full rounded-xl border border-white/15 bg-[#100c1d] px-3 py-3 text-sm" placeholder="${field}">
-      `).join("");
-      accountFields.querySelectorAll("input").forEach(input => input.oninput = updateSummary);
-      updateSummary();
+      const container = $("account-fields");
+      container.replaceChildren();
+      catalog[selectedGame].fields.forEach(field => {
+        const wrapper = document.createElement("div");
+        const label = document.createElement("label");
+        label.className = "mb-1.5 block text-xs font-bold text-gray-300";
+        label.htmlFor = `account-${field.key}`;
+        label.textContent = t(field.labelKey);
+        const control = field.type === "select" ? document.createElement("select") : document.createElement("input");
+        control.id = `account-${field.key}`;
+        control.dataset.accountField = field.key;
+        control.className = "w-full rounded-xl border border-white/15 bg-cyberBg-900 px-3.5 py-3 text-sm font-bold text-white focus:border-neonPink-500 focus:outline-none";
+        if (field.type === "select") {
+          control.add(new Option(t("selectServer"), ""));
+          [["Global / SG", "serverGlobal"], ["Vietnam (VN)", "serverVietnam"], ["Thailand (TH)", "serverThailand"]].forEach(([value, key]) => control.add(new Option(t(key), value)));
+        } else {
+          control.type = "text";
+          control.placeholder = t(field.placeholderKey);
+          if (field.key !== "playerId" || selectedGame === "roblox") control.autocomplete = "off";
+          if (selectedGame !== "roblox") control.inputMode = "numeric";
+        }
+        control.value = accountData[field.key] || "";
+        control.required = field.required;
+        control.addEventListener("input", () => {
+          accountData[field.key] = control.value.trim();
+          updateSummary();
+        });
+        control.addEventListener("change", () => {
+          accountData[field.key] = control.value.trim();
+          updateSummary();
+        });
+        wrapper.append(label, control);
+        container.append(wrapper);
+      });
     }
 
     function renderPackages() {
-      const game = catalog[selectedGame];
-      if (!selectedPackage || selectedPackage.game !== selectedGame) selectedPackage = { game: selectedGame, name: game.packages[0][0], price: game.packages[0][1] };
-      packagesEl.innerHTML = game.packages.map(([name, price]) => `
-        <button class="rounded-2xl border border-white/15 bg-[#100c1d] p-3 text-left transition ${selectedPackage.name === name ? "pkg-active" : ""}" data-name="${name}" data-price="${price}">
-          <b class="block text-sm">${name}</b><span class="mt-1 block text-xs text-cyan-300">$${price.toFixed(2)}</span>
-        </button>`).join("");
-      packagesEl.querySelectorAll("[data-name]").forEach(btn => btn.onclick = () => {
-        selectedPackage = { game: selectedGame, name: btn.dataset.name, price: Number(btn.dataset.price) };
-        renderPackages(); updateSummary();
+      const grid = $("packages");
+      grid.replaceChildren();
+      catalog[selectedGame].packages.forEach(([name, price], index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `rounded-2xl border-2 bg-cyberBg-900/90 p-3.5 text-left transition hover:border-neonPink-500/50 sm:p-4 ${selectedPackage?.name === name ? "package-selected" : "border-white/10"}`;
+        const badge = document.createElement("span");
+        badge.className = "mb-2 block min-h-4 text-[10px] font-extrabold text-neonPink-400";
+        badge.textContent = index === 3 ? t("bonusPopular") : index === 5 ? t("bonusBest") : "";
+        const label = document.createElement("span");
+        label.className = "block text-xs font-extrabold leading-snug text-white sm:text-sm";
+        label.textContent = name;
+        const prices = document.createElement("span");
+        prices.className = "mt-3 flex items-baseline justify-between border-t border-white/10 pt-2.5";
+        const usd = document.createElement("b");
+        usd.className = "text-base font-extrabold text-neonCyan-400 sm:text-lg";
+        usd.textContent = `$${price.toFixed(2)}`;
+        const khr = document.createElement("small");
+        khr.className = "text-[11px] font-semibold text-gray-400";
+        khr.textContent = `${Math.round(price * KHR_RATE).toLocaleString()}៛`;
+        prices.append(usd, khr);
+        button.append(badge, label, prices);
+        button.addEventListener("click", () => {
+          selectedPackage = { name, price };
+          renderPackages();
+          updateSummary();
+        });
+        grid.append(button);
       });
-      updateSummary();
     }
 
     function selectGame(key) {
+      if (!catalog[key]) return;
       selectedGame = key;
       selectedPackage = null;
-      renderGames(); renderAccountFields(); renderPackages();
-      if (window.lucide) lucide.createIcons();
+      Object.keys(accountData).forEach(field => { accountData[field] = ""; });
+      renderGames();
+      renderAccountFields();
+      renderPackages();
+      updateSummary();
+      $("topup-section").scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     function updateSummary() {
-      document.getElementById("summaryGame").textContent = catalog[selectedGame].name;
-      const values = [...accountFields.querySelectorAll("input")].map(input => input.value.trim()).filter(Boolean);
-      document.getElementById("summaryAccount").textContent = values.join(" • ") || "—";
-      document.getElementById("summaryPackage").textContent = selectedPackage ? selectedPackage.name : "—";
-      const price = selectedPackage ? selectedPackage.price : 0;
-      document.getElementById("usd").textContent = `$${price.toFixed(2)}`;
-      document.getElementById("khr").textContent = `${Math.round(price * KHR_RATE).toLocaleString()} ៛`;
+      $("summary-game").textContent = t(catalog[selectedGame].nameKey);
+      const values = catalog[selectedGame].fields.map(field => accountData[field.key]).filter(Boolean);
+      $("summary-account").textContent = values.length ? values.join(" • ") : "—";
+      $("summary-package").textContent = selectedPackage?.name || "—";
+      const price = selectedPackage?.price || 0;
+      $("summary-usd").textContent = `$${price.toFixed(2)}`;
+      $("summary-khr").textContent = `${Math.round(price * KHR_RATE).toLocaleString()} ៛`;
     }
 
-    document.querySelectorAll(".pay").forEach(btn => btn.onclick = () => {
-      document.querySelectorAll(".pay").forEach(b => b.classList.remove("pay-active"));
-      btn.classList.add("pay-active");
-      selectedPay = btn.dataset.pay;
-      document.getElementById("payName").textContent = selectedPay;
-    });
-
-    document.getElementById("qrUpload").onchange = event => {
-      const file = event.target.files[0];
+    function readImageFile(file, callback) {
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        localStorage.setItem("nz_store_qr", reader.result);
-        loadQr();
-        showToast(lang === "km" ? "បានរក្សាទុក QR" : "QR saved");
-      };
-      reader.readAsDataURL(file);
-    };
-
-    function loadQr() {
-      const saved = localStorage.getItem("nz_store_qr");
-      if (saved) {
-        const img = document.getElementById("qrImage");
-        img.src = saved; img.classList.remove("hidden");
-        document.getElementById("qrEmpty").classList.add("hidden");
-      }
-    }
-
-    document.getElementById("receiptUpload").onchange = event => {
-      const file = event.target.files[0];
-      if (file) {
-        receiptName = file.name;
-        document.getElementById("receiptName").textContent = file.name;
-      }
-    };
-
-    document.getElementById("confirmBtn").onclick = () => {
-      const values = [...accountFields.querySelectorAll("input")].map(input => input.value.trim());
-      if (values.some(value => !value)) {
-        showToast(lang === "km" ? "សូមបញ្ចូលព័ត៌មានគណនី!" : "Please enter account information!", true);
+      if (!file.type.startsWith("image/")) {
+        showToast(t("msgImageType"), "error");
         return;
       }
-      if (!selectedPackage) return;
-      const account = values.join(" • ");
-      const ref = document.getElementById("paymentRef").value.trim();
-      const order = { id: "NZ-" + Math.floor(100000 + Math.random() * 900000), game: catalog[selectedGame].name, account, package: selectedPackage.name, usd: selectedPackage.price, pay: selectedPay, ref: ref || receiptName || "-", date: new Date().toLocaleString() };
-      const orders = JSON.parse(localStorage.getItem("nz_store_orders") || "[]");
-      orders.unshift(order);
-      localStorage.setItem("nz_store_orders", JSON.stringify(orders.slice(0, 20)));
-      document.getElementById("successDetails").innerHTML = `
-        <b>${order.id}</b><br>${order.game}<br>${order.account}<br>${order.package}<br>${order.pay} • $${order.usd.toFixed(2)}<br><span class="text-slate-400">${order.ref}</span>`;
-      document.getElementById("successModal").classList.remove("hidden");
-      document.getElementById("successModal").classList.add("flex");
-    };
-
-    document.getElementById("doneBtn").onclick = () => {
-      document.getElementById("successModal").classList.add("hidden");
-      document.getElementById("successModal").classList.remove("flex");
-    };
-
-    document.getElementById("langBtn").onclick = () => {
-      lang = lang === "km" ? "en" : "km";
-      document.documentElement.lang = lang;
-      document.querySelectorAll("[data-km][data-en]").forEach(el => el.textContent = el.dataset[lang]);
-      if (window.lucide) lucide.createIcons();
-    };
-
-    function showToast(message, error = false) {
-      const toast = document.getElementById("toast");
-      toast.textContent = message;
-      toast.className = `fixed right-4 top-20 z-50 max-w-sm rounded-xl border px-4 py-3 text-sm font-bold shadow-2xl ${error ? "border-rose-400 bg-rose-700" : "border-cyan-400 bg-slate-900"}`;
-      setTimeout(() => toast.classList.add("hidden"), 3200);
+      if (file.size > MAX_IMAGE_BYTES) {
+        showToast(t("msgImageSize"), "error");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => callback(String(reader.result));
+      reader.onerror = () => showToast(t("msgImageType"), "error");
+      reader.readAsDataURL(file);
     }
 
-    renderGames();
-    renderAccountFields();
-    renderPackages();
+    function loadQr() {
+      try {
+        const savedQr = localStorage.getItem(STORAGE_KEYS.qr);
+        if (savedQr) {
+          $("payment-qr").src = savedQr;
+          $("payment-qr").classList.remove("hidden");
+          $("qr-empty").classList.add("hidden");
+          $("reset-qr").classList.remove("hidden");
+        }
+      } catch (error) {
+        console.error("Could not load saved QR image:", error);
+        showToast(t("msgStorageError"), "error");
+      }
+    }
+
+    function clearReceipt() {
+      receiptFileName = "";
+      receiptDataUrl = "";
+      $("receipt-upload").value = "";
+      $("receipt-file-name").textContent = t("receiptChoose");
+      $("receipt-preview").classList.add("hidden");
+      $("receipt-preview").classList.remove("flex");
+      $("receipt-image").removeAttribute("src");
+    }
+
+    function renderHistory() {
+      const orders = getOrders();
+      const list = $("history-list");
+      list.replaceChildren();
+      $("history-badge").textContent = String(orders.length);
+      $("history-badge").classList.toggle("hidden", !orders.length);
+      $("history-badge").classList.toggle("flex", Boolean(orders.length));
+      if (!orders.length) {
+        const empty = document.createElement("p");
+        empty.className = "rounded-2xl bg-cyberBg-900 p-5 text-center text-sm text-gray-400";
+        empty.textContent = t("noHistory");
+        list.append(empty);
+        return;
+      }
+      orders.forEach(order => {
+        const card = document.createElement("article");
+        card.className = "space-y-1.5 rounded-2xl border border-white/10 bg-cyberBg-900 p-4 text-xs sm:text-sm";
+        const header = document.createElement("div");
+        header.className = "flex items-start justify-between gap-2";
+        const title = document.createElement("b");
+        title.className = "text-neonPink-400";
+        title.textContent = `${order.id} • ${order.game}`;
+        const status = document.createElement("span");
+        status.className = "rounded-md border border-cyan-500/30 bg-cyan-500/15 px-2 py-0.5 text-[10px] font-extrabold text-cyan-300";
+        status.textContent = t("statusSaved");
+        header.append(title, status);
+        const packageLine = document.createElement("p");
+        packageLine.className = "font-bold";
+        packageLine.textContent = `${order.package} — $${Number(order.usd).toFixed(2)}`;
+        const account = document.createElement("p");
+        account.className = "break-words text-gray-300";
+        account.textContent = `${t("sumId")} ${order.account}`;
+        const payment = document.createElement("p");
+        payment.className = "text-[11px] text-gray-400";
+        payment.textContent = `${t("payment")}: ${order.payment}${order.reference ? ` • ${t("paymentRef")}: ${order.reference}` : ""}`;
+        const receipt = document.createElement("p");
+        receipt.className = "text-[11px] text-gray-400";
+        receipt.textContent = order.receipt ? t("receiptAttached") : t("receiptMissing");
+        const date = document.createElement("p");
+        date.className = "text-[10px] text-gray-500";
+        date.textContent = order.date;
+        card.append(header, packageLine, account, payment, receipt, date);
+        list.append(card);
+      });
+    }
+
+    function closeHistory() {
+      $("history-drawer").classList.add("hidden");
+      $("history-drawer").classList.remove("flex");
+    }
+
+    function openHistory() {
+      renderHistory();
+      $("history-drawer").classList.remove("hidden");
+      $("history-drawer").classList.add("flex");
+    }
+
+    function appendDetail(label, value) {
+      const row = document.createElement("p");
+      row.className = "break-words";
+      const heading = document.createElement("b");
+      heading.className = "text-neonCyan-400";
+      heading.textContent = `${label}: `;
+      row.append(heading, document.createTextNode(value));
+      $("success-details").append(row);
+    }
+
+    function submitOrder() {
+      const missing = catalog[selectedGame].fields.some(field => field.required && !accountData[field.key].trim());
+      if (missing) {
+        showToast(t("errAccount"), "error");
+        return;
+      }
+      if (!selectedPackage) {
+        showToast(t("errPackage"), "error");
+        return;
+      }
+      const account = catalog[selectedGame].fields.map(field => accountData[field.key]).filter(Boolean).join(" • ");
+      const order = {
+        id: `NZ-${Date.now().toString(36).toUpperCase()}`,
+        game: t(catalog[selectedGame].nameKey),
+        account,
+        package: selectedPackage.name,
+        usd: selectedPackage.price,
+        payment: selectedPayment,
+        reference: $("payment-reference").value.trim(),
+        receipt: Boolean(receiptDataUrl),
+        date: new Date().toLocaleString(currentLang === "km" ? "km-KH" : "en-US")
+      };
+      try {
+        const orders = getOrders();
+        orders.unshift(order);
+        localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(orders.slice(0, 20)));
+      } catch (error) {
+        console.error("Could not save order:", error);
+        showToast(t("msgStorageError"), "error");
+        return;
+      }
+      $("success-details").replaceChildren();
+      appendDetail(t("orderId"), order.id);
+      appendDetail(t("sumGame"), order.game);
+      appendDetail(t("sumId"), order.account);
+      appendDetail(t("sumPackage"), `${order.package} — $${order.usd.toFixed(2)}`);
+      appendDetail(t("payment"), order.payment);
+      if (order.reference) appendDetail(t("paymentRef"), order.reference);
+      $("success-modal").classList.remove("hidden");
+      $("success-modal").classList.add("flex");
+      renderHistory();
+    }
+
+    document.querySelectorAll("[data-game-link]").forEach(button => {
+      button.addEventListener("click", () => selectGame(button.dataset.gameLink));
+    });
+    $("lang-toggle-btn").addEventListener("click", () => {
+      currentLang = currentLang === "km" ? "en" : "km";
+      applyTranslations();
+    });
+    document.querySelectorAll("[data-payment]").forEach(button => {
+      button.addEventListener("click", () => {
+        selectedPayment = button.dataset.payment;
+        $("active-payment").textContent = selectedPayment;
+        document.querySelectorAll("[data-payment]").forEach(option => {
+          option.classList.toggle("pay-active", option === button);
+          option.classList.toggle("text-gray-300", option !== button);
+        });
+      });
+    });
+    $("qr-upload").addEventListener("change", event => {
+      const file = event.target.files[0];
+      readImageFile(file, dataUrl => {
+        try {
+          localStorage.setItem(STORAGE_KEYS.qr, dataUrl);
+          loadQr();
+          showToast(t("msgQrSaved"), "success");
+        } catch (error) {
+          console.error("Could not save QR image:", error);
+          showToast(t("msgStorageError"), "error");
+        }
+      });
+      event.target.value = "";
+    });
+    $("reset-qr").addEventListener("click", () => {
+      try {
+        localStorage.removeItem(STORAGE_KEYS.qr);
+        $("payment-qr").removeAttribute("src");
+        $("payment-qr").classList.add("hidden");
+        $("qr-empty").classList.remove("hidden");
+        $("reset-qr").classList.add("hidden");
+        showToast(t("msgQrRemoved"), "success");
+      } catch (error) {
+        console.error("Could not remove saved QR image:", error);
+        showToast(t("msgStorageError"), "error");
+      }
+    });
+    $("receipt-upload").addEventListener("change", event => {
+      const file = event.target.files[0];
+      readImageFile(file, dataUrl => {
+        receiptFileName = file.name;
+        receiptDataUrl = dataUrl;
+        $("receipt-file-name").textContent = file.name;
+        $("receipt-preview-name").textContent = file.name;
+        $("receipt-image").src = dataUrl;
+        $("receipt-preview").classList.remove("hidden");
+        $("receipt-preview").classList.add("flex");
+      });
+    });
+    $("clear-receipt").addEventListener("click", () => {
+      clearReceipt();
+      showToast(t("msgReceiptRemoved"));
+    });
+    $("confirm-order").addEventListener("click", submitOrder);
+    $("history-button").addEventListener("click", openHistory);
+    $("close-history").addEventListener("click", closeHistory);
+    $("close-history-bottom").addEventListener("click", closeHistory);
+    $("history-drawer").addEventListener("click", event => {
+      if (event.target === $("history-drawer")) closeHistory();
+    });
+    $("clear-history").addEventListener("click", () => {
+      try {
+        localStorage.removeItem(STORAGE_KEYS.orders);
+        renderHistory();
+      } catch (error) {
+        console.error("Could not clear order history:", error);
+        showToast(t("msgStorageError"), "error");
+      }
+    });
+    $("close-success").addEventListener("click", () => {
+      $("success-modal").classList.add("hidden");
+      $("success-modal").classList.remove("flex");
+    });
+    $("view-orders").addEventListener("click", () => {
+      $("success-modal").classList.add("hidden");
+      $("success-modal").classList.remove("flex");
+      openHistory();
+    });
+    $("success-modal").addEventListener("click", event => {
+      if (event.target === $("success-modal")) {
+        $("success-modal").classList.add("hidden");
+        $("success-modal").classList.remove("flex");
+      }
+    });
+
+    applyTranslations();
     loadQr();
-    if (window.lucide) lucide.createIcons();
   </script>
 </body>
 </html>
